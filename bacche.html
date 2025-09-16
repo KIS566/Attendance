@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Attendance Form</title>
+  <style>
+    /* Google Font */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #0f0f0f;
+      color: #fff;
+      transition: background 0.5s, color 0.5s;
+      overflow: hidden;
+    }
+
+    /* Watermark text */
+    .watermark {
+      position: absolute;
+      font-size: 6rem;
+      font-weight: 900;
+      color: rgba(255,255,255,0.05);
+      z-index: 0;
+      user-select: none;
+      animation: pulse 4s infinite alternate;
+    }
+    .watermark.top { top: 10%; left: 10%; }
+    .watermark.bottom { bottom: 10%; right: 10%; }
+
+    @keyframes pulse {
+      from { transform: scale(1); opacity: 0.05; }
+      to { transform: scale(1.1); opacity: 0.15; }
+    }
+
+    /* Light/Dark mode switch */
+    .switch {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+    }
+    .switch input { display: none; }
+    .slider {
+      position: relative;
+      width: 60px;
+      height: 30px;
+      background: #444;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: 0.4s;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      left: 3px;
+      top: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.4s;
+    }
+    input:checked + .slider {
+      background: #4cafef;
+    }
+    input:checked + .slider:before {
+      transform: translateX(30px);
+    }
+
+    /* Form Container */
+    .form-container {
+      background: rgba(20, 20, 20, 0.9);
+      padding: 30px 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 25px rgba(79, 172, 254, 0.4);
+      width: 350px;
+      z-index: 2;
+      animation: fadeIn 1.2s ease;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-30px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h2 {
+      text-align: center;
+      color: #4facfe;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px #4facfe;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #1e1e1e;
+      color: #fff;
+      outline: none;
+      box-shadow: 0 0 8px rgba(79,172,254,0.3);
+      transition: all 0.3s ease;
+    }
+    input:focus {
+      box-shadow: 0 0 15px rgba(79,172,254,0.7);
+      transform: scale(1.05);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(45deg, #43e97b, #38f9d7);
+      color: #fff;
+      box-shadow: 0 0 15px rgba(56, 249, 215, 0.6);
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 25px rgba(56, 249, 215, 0.9);
+    }
+
+    #status {
+      text-align: center;
+      margin-top: 15px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .success {
+      color: #43e97b;
+      text-shadow: 0 0 10px #43e97b;
+      animation: pop 0.5s ease;
+    }
+    @keyframes pop {
+      from {transform: scale(0.7); opacity: 0;}
+      to {transform: scale(1); opacity: 1;}
+    }
+
+    /* Light mode */
+    body.light {
+      background: #f2f2f2;
+      color: #000;
+    }
+    body.light .form-container {
+      background: #fff;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    }
+    body.light h2 { color: #333; text-shadow: none; }
+    body.light input { background: #f9f9f9; color: #000; box-shadow: none; border: 1px solid #ddd; }
+    body.light button { box-shadow: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Watermark -->
+  <div class="watermark top">K.M.F.L.</div>
+  <div class="watermark bottom">K.M.F.L.</div>
+
+  <!-- Light/Dark Switch -->
+  <label class="switch">
+    <input type="checkbox" id="modeToggle">
+    <span class="slider"></span>
+  </label>
+
+  <div class="form-container">
+    <h2>🎓 Attendance Form</h2>
+    <form id="attendanceForm">
+      <input type="text" name="name" placeholder="Enter Name" required>
+      <input type="text" name="class" placeholder="Enter Class" required>
+      <button type="submit">Submit Attendance</button>
+    </form>
+    <p id="status"></p>
+  </div>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbx_ZW3iPH9E3E5OJs61KmR5AldUWiQDuOwyPz3oWvYB_n8MRDAlIDlw7IxM7WuJIY2j9A/exec"; 
+
+    document.getElementById("attendanceForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+
+      // Auto-generate Roll No
+      const baseCode = 2000;
+      data.roll = data.name + "@" + baseCode;
+
+      fetch(scriptURL, {
+        method: "POST",
+        body: JSON.stringify(data)
+      })
+      .then(res => res.text())
+      .then(msg => {
+        const status = document.getElementById("status");
+        status.innerText = "✅ Attendance Recorded! Roll No: " + data.roll;
+        status.classList.add("success");
+        e.target.reset();
+      })
+      .catch(err => alert("Error: " + err));
+    });
+
+    // Light/Dark mode toggle
+    document.getElementById("modeToggle").addEventListener("change", e => {
+      document.body.classList.toggle("light", e.target.checked);
+    });
+  </script>
+</body>
+</html>
